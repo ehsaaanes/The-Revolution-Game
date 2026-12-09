@@ -10,7 +10,7 @@ best-players list.
 | File | What it is |
 | --- | --- |
 | `server.js` | The game server. No packages to install: it serves the game and runs the lobby, rooms, relay and leaderboard over WebSocket at `/ws`. |
-| `public/index.html` | The game, with online play added (menu → **Play online**). It also still plays solo. |
+| `index.html` | The game, with profiles and online play. It also still plays solo. |
 | `package.json` | Lets hosts run it with `npm start`. |
 | `Dockerfile` | For hosts that run containers (Fly.io, any Docker host). |
 | `data/` | Created automatically. Keep it on persistent storage. `accounts.json` holds profiles (usernames, bios, password hashes, sign-in sessions), `users/<id>.json` holds each player's records and saved games, `scores.json` holds the best-players list. |

@@ -12,7 +12,9 @@ const PORT = +process.env.PORT || 8080;
 const MAX_PLAYERS = Math.max(2, Math.min(32, +process.env.MAX_PLAYERS || 9));
 const MAX_ROOMS = +process.env.MAX_ROOMS || 300;
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, "data");
-const PUBLIC_DIR = path.join(__dirname, "public");
+// the game page: public/index.html if that folder exists, otherwise index.html next to this file
+const PUBLIC_DIR = fs.existsSync(path.join(__dirname, "public", "index.html")) ? path.join(__dirname, "public") : null;
+const ROOT_INDEX = path.join(__dirname, "index.html");
 const ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGINS || "").split(",").map(s => s.trim()).filter(Boolean);
 const MAX_MSG = 64 * 1024;
 
@@ -360,10 +362,11 @@ const server = http.createServer((req, res) => {
   const u = new URL(req.url, "http://x");
   if (u.pathname === "/health") { res.writeHead(200, { "content-type": "application/json" }); return res.end(JSON.stringify({ ok: true, online: clients.size, rooms: rooms.size })); }
   if (u.pathname === "/api/leaderboard") { res.writeHead(200, { "content-type": "application/json", "cache-control": "no-store" }); return res.end(JSON.stringify(top(50))); }
-  let p = decodeURIComponent(u.pathname);
+  let p; try { p = decodeURIComponent(u.pathname); } catch (_) { res.writeHead(400); return res.end(); }
   if (p === "/") p = "/index.html";
-  const f = path.normalize(path.join(PUBLIC_DIR, p));
-  if (!f.startsWith(PUBLIC_DIR + path.sep)) { res.writeHead(403); return res.end(); }
+  let f;
+  if (PUBLIC_DIR) { f = path.normalize(path.join(PUBLIC_DIR, p)); if (!f.startsWith(PUBLIC_DIR + path.sep)) { res.writeHead(403); return res.end(); } }
+  else { if (p !== "/index.html") { res.writeHead(404, { "content-type": "text/plain" }); return res.end("Not found"); } f = ROOT_INDEX; }
   fs.readFile(f, (err, buf) => {
     if (err) { res.writeHead(404, { "content-type": "text/plain" }); return res.end("Not found"); }
     res.writeHead(200, { "content-type": MIME[path.extname(f)] || "application/octet-stream", "x-content-type-options": "nosniff", "cache-control": p.endsWith(".html") ? "no-cache" : "public, max-age=3600" });
