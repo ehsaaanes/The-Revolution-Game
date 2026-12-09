@@ -1,0 +1,13 @@
+{
+  "name": "revolution-online",
+  "version": "1.0.0",
+  "description": "THE REVOLUTION - Rise or Fall: online multiplayer server and game client",
+  "private": true,
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
